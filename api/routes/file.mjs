@@ -77,14 +77,12 @@ export default (app) => {
 
   route.post(["/drop", "/drop/:acl"], noGuest, (req, res, next) => {
     if (!validateAccess(req, res, { permission: "file.drop" })) return;
-    let expirationDate = new Date()
-    expirationDate.setDate(expirationDate.getDate() + 30)
     let files = []
     for (let filedef in req.files) {
       let fileObj = Array.isArray(req.files[filedef]) ? req.files[filedef] : [req.files[filedef]]
       for (let f of fileObj) {
         if (!Setup.userCanStoreSize(res.locals.user, f.size)) throw `File ${f.name} is too large and would cause you to exceed your allowed quota. Upload aborted.`;
-        let file = new File({ ...f, tag: "drop", expire: expirationDate.toISOString(), owner: res.locals.user })
+        let file = new File({ ...f, owner: res.locals.user })
         let acl = new ACL(file, DataType.lookup("file"))
         if (req.query.acl) {
           acl.handlePatch(req.query.acl)
@@ -93,7 +91,7 @@ export default (app) => {
         } else {
           acl.handlePatch("r:private;w:private")
         }
-        file.shareKey = new Share("drop", 'r', res.locals.user).attach(file).key;
+        file.makeDrop();
         files.push({
           id: file._id,
           hash: file.hash,

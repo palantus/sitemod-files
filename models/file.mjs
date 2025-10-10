@@ -187,6 +187,15 @@ export default class File extends Entity {
   getFilenameForContentDisposition() {
     return Setup.lookup().onlyASCIIHeaders ? encodeURIComponent(this.name) : this.name
   }
+  
+  makeDrop(){
+    if(!this.owner) throw `Missing owner. Can't make file ${this.name} a drop file`;
+    this.tag("user-drop");
+    let expirationDate = new Date()
+    expirationDate.setDate(expirationDate.getDate() + 30)
+    this.setExpiration(expirationDate.toISOString())
+    this.shareKey = new Share("drop", 'r', this.owner).attach(this).key;
+  }
 
   toObj(user, shareKey) {
     return {
