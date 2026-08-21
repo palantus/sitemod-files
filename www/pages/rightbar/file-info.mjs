@@ -26,6 +26,7 @@ template.innerHTML = `
         <tr><td>In folder:</td><td><field-edit type="text" id="parentPath" disabled></field-edit></td></tr>
         <tr><td>Created:</td><td><field-edit type="text" id="created" disabled></field-edit></td></tr>
         <tr><td>Modified:</td><td><field-edit type="text" id="modified" disabled></field-edit></td></tr>
+        <tr><td>Expiration:</td><td><field-edit type="date" id="expirationDate"></field-edit></td></tr>
         <tr><td>Tags:</td><td><field-edit type="text" id="tags"></field-edit></td></tr>
         <tr><td>Mime type:</td><td><field-edit type="text" id="mime"></field-edit></td></tr>
         <tr><td>Hash:</td><td><field-edit type="text" id="hash" disabled></field-edit></td></tr>
@@ -72,7 +73,7 @@ class Element extends HTMLElement {
     let file = this.file = (await api.query(`{
       fileOrFolder(id: ${this.fileId}){
         ...on FileType{
-          id, name, parentPath, owner{id}, rights, created, modified, tags, type, mime, size, hash
+          id, name, parentPath, owner{id}, rights, created, modified, expirationDate, tags, type, mime, size, hash
         }
         ...on FolderType{
           id, name, parentPath, owner{id}, rights, created, tags, type
@@ -85,6 +86,7 @@ class Element extends HTMLElement {
     this.shadowRoot.getElementById('parentPath').setAttribute("value", file.parentPath||"<none>")
     this.shadowRoot.getElementById('created').setAttribute("value", file.created?.replace("T", " ").substring(0, 19) || "")
     this.shadowRoot.getElementById('modified').setAttribute("value", file.modified?.replace("T", " ").substring(0, 19) || "<never>")
+    this.shadowRoot.getElementById('expirationDate').setAttribute("value", file.expirationDate?.substring(0, 10) || null)
     this.shadowRoot.getElementById('tags').setAttribute("value", file.tags.join(", "))
     this.shadowRoot.getElementById('wiki-ref').setAttribute("value", `[${file.name?.replace(/\_/g, "\\_")}](/${file.type}/${file.hash||file.id})`)
 
