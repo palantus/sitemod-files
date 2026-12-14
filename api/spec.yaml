@@ -1,0 +1,504 @@
+openapi: 3.0.3
+info:
+  title: SiteCore Files Module API
+  version: 1.0.0
+  description: >-
+    OpenAPI fragment for the files module. This fragment contributes paths and
+    components to the core specification; it intentionally omits top-level
+    info, servers, and security settings.
+paths:
+  /file/searchhelp:
+    get:
+      tags: [Files]
+      summary: Get supported file-search tokens
+      responses:
+        '200':
+          description: Search token definitions
+          content:
+            application/json:
+              schema: {type: array, items: {type: object, additionalProperties: true}}
+  /file/tag/{tag}:
+    get:
+      tags: [Files]
+      summary: List accessible files and folders by tag
+      parameters:
+        - {in: path, name: tag, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Matching accessible file and folder objects
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/FileOrFolder'}}
+  /file/path:
+    get:
+      tags: [Files]
+      summary: Get the current user's root folder
+      responses:
+        '200':
+          description: Root folder object
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FileOrFolder'}
+  /file/path/{path}:
+    get:
+      tags: [Files]
+      summary: Resolve a folder by its path beneath the root
+      description: The path is consumed as the remaining URL path after /file/path/.
+      parameters:
+        - {in: path, name: path, required: true, schema: {type: string}, allowReserved: true}
+      responses:
+        '200':
+          description: Folder object, or null when no folder matches
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FileOrFolder'}
+  /file/query:
+    get:
+      tags: [Files]
+      summary: Search files and folders
+      parameters:
+        - {in: query, name: filter, required: true, schema: {type: string}, description: Search expression accepted by the files search service}
+      responses:
+        '200':
+          description: Accessible matching items
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/FileOrFolder'}}
+    delete:
+      tags: [Files]
+      summary: Delete writable search matches
+      parameters:
+        - {in: query, name: filter, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Boolean success result
+          content:
+            application/json:
+              schema: {type: boolean}
+  /file/tag/{tag}/upload:
+    post:
+      tags: [Files]
+      summary: Upload one or more files with a tag
+      parameters:
+        - {in: path, name: tag, required: true, schema: {type: string}}
+        - {in: query, name: acl, schema: {type: string}, description: Optional ACL expression}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties:
+                type: string
+                format: binary
+      responses:
+        '200':
+          description: Uploaded file IDs and hashes
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/UploadResult'}}
+  /file/drop:
+    get:
+      tags: [Files]
+      summary: List the current user's drop files
+      responses:
+        '200':
+          description: Drop files with share links
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/DropItem'}}
+    post:
+      tags: [Files]
+      summary: Upload files as private drop items
+      parameters:
+        - {in: query, name: acl, schema: {type: string}, description: Optional ACL expression}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties:
+                type: string
+                format: binary
+      responses:
+        '200':
+          description: Uploaded drop items and share links
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/DropUploadResult'}}
+  /file/drop/{acl}:
+    post:
+      tags: [Files]
+      summary: Upload files as drop items readable by the specified ACL principal
+      parameters:
+        - {in: path, name: acl, required: true, schema: {type: string}}
+        - {in: query, name: acl, schema: {type: string}, description: When provided, takes precedence over the path ACL value}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties:
+                type: string
+                format: binary
+      responses:
+        '200':
+          description: Uploaded drop items and share links
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/DropUploadResult'}}
+  /file/drop/all:
+    delete:
+      tags: [Files]
+      summary: Delete all drop items writable by the current user
+      responses:
+        '200':
+          description: Success result
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Success'}
+  /file/folder/{id}/upload:
+    post:
+      tags: [Files]
+      summary: Upload files into a folder
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+        - {in: query, name: tag, schema: {type: string}}
+        - {in: query, name: tags, schema: {type: string}, description: Comma-separated tags}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties:
+                type: string
+                format: binary
+      responses:
+        '200':
+          description: Uploaded file IDs and hashes
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/UploadResult'}}
+  /file/upload-basic:
+    post:
+      tags: [Files]
+      summary: Stream a raw request body into a newly created file
+      parameters:
+        - {in: query, name: tags, required: true, schema: {type: string}, description: Comma-separated tags}
+        - {in: query, name: hash, required: true, schema: {type: string}}
+        - {in: query, name: name, schema: {type: string}}
+        - {in: query, name: mime, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200':
+          description: New file identity
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UploadResult'}
+  /file/{id}/content:
+    post:
+      tags: [Files]
+      summary: Replace a file's binary content
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200':
+          description: Updated file identity
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UploadResult'}
+  /file/{id}/content-text:
+    post:
+      tags: [Files]
+      summary: Replace a file's content with text
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [content], properties: {content: {type: string}}}
+      responses:
+        '200':
+          description: Updated file identity
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UploadResult'}
+  /file/{id}/folders:
+    post:
+      tags: [Files]
+      summary: Create a child folder, optionally linked to another folder
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string}
+                linkTo: {type: string, description: Optional ID of a folder to link to}
+      responses:
+        '200':
+          description: Created folder
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FileOrFolder'}
+  /file/dl/{id}:
+    get:
+      tags: [Files]
+      summary: Download a file as an attachment
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+      responses:
+        '200':
+          description: File bytes
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '404': {description: File not found or inaccessible}
+  /file/dl/{id}/{filename}:
+    get:
+      tags: [Files]
+      summary: Download a file as an attachment using a friendly filename
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+        - {in: path, name: filename, required: true, schema: {type: string}}
+      responses:
+        '200': {description: File bytes, content: {application/octet-stream: {schema: {type: string, format: binary}}}}
+        '404': {description: File not found or inaccessible}
+  /file/download/{id}:
+    get:
+      tags: [Files]
+      summary: Download a file (legacy alias)
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+      responses:
+        '200': {description: File bytes, content: {application/octet-stream: {schema: {type: string, format: binary}}}}
+  /file/download/{id}/{filename}:
+    get:
+      tags: [Files]
+      summary: Download a file using a friendly filename (legacy alias)
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+        - {in: path, name: filename, required: true, schema: {type: string}}
+      responses:
+        '200': {description: File bytes, content: {application/octet-stream: {schema: {type: string, format: binary}}}}
+  /file/raw/{id}:
+    get:
+      tags: [Files]
+      summary: Retrieve a file inline
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+      responses:
+        '200': {description: File bytes with inline content disposition, content: {application/octet-stream: {schema: {type: string, format: binary}}}}
+  /file/raw/{id}/{filename}:
+    get:
+      tags: [Files]
+      summary: Retrieve a file inline using a friendly filename
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+        - {in: path, name: filename, required: true, schema: {type: string}}
+      responses:
+        '200': {description: File bytes with inline content disposition, content: {application/octet-stream: {schema: {type: string, format: binary}}}}
+  /file/query/dl:
+    get:
+      tags: [Files]
+      summary: Download search results as a ZIP archive
+      parameters:
+        - {in: query, name: filter, required: true, schema: {type: string}}
+        - {in: query, name: name, schema: {type: string}, description: Optional archive filename}
+      responses:
+        '200':
+          description: ZIP archive of matching readable files
+          content:
+            application/zip:
+              schema: {type: string, format: binary}
+  /file/locate/{id}/download:
+    get:
+      tags: [Files]
+      summary: Download a local or federated file by ID
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+      responses:
+        '200': {description: File bytes, content: {application/octet-stream: {schema: {type: string, format: binary}}}}
+        '404': {description: File not found}
+  /file/locate/{id}/download/{filename}:
+    get:
+      tags: [Files]
+      summary: Download a local or federated file by ID with a friendly filename
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+        - {in: path, name: filename, required: true, schema: {type: string}}
+      responses:
+        '200': {description: File bytes, content: {application/octet-stream: {schema: {type: string, format: binary}}}}
+        '404': {description: File not found}
+  /file/{id}:
+    parameters:
+      - {$ref: '#/components/parameters/filesId'}
+    get:
+      tags: [Files]
+      summary: Get file or folder metadata
+      responses:
+        '200':
+          description: File or folder metadata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FileOrFolder'}
+        '404': {description: Not found or inaccessible}
+    patch:
+      tags: [Files]
+      summary: Update file or folder metadata
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string, description: Renames the item and replaces slash and hash characters}
+                filename: {type: string, description: Legacy alternate name field}
+                mime: {type: string}
+                expirationDate: {type: string, nullable: true, description: File expiration date}
+                tags: {oneOf: [{type: array, items: {type: string}}, {type: string}], description: User tags; string form is comma-separated}
+                options:
+                  type: object
+                  properties:
+                    orderBy: {type: string}
+                    orderDirection: {type: string}
+      responses:
+        '200': {description: Boolean success result}
+    delete:
+      tags: [Files]
+      summary: Delete a file or folder
+      responses:
+        '200': {description: Boolean success result}
+  /file/{id}/tags:
+    post:
+      tags: [Files]
+      summary: Add one or more user tags to a file or folder
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tag: {type: string}
+                tags: {type: array, items: {type: string}}
+      responses:
+        '200': {description: Boolean success result}
+  /file/{id}/tags/{tag}:
+    delete:
+      tags: [Files]
+      summary: Remove a user tag
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+        - {in: path, name: tag, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Boolean success result}
+  /file/{id}/exists:
+    get:
+      tags: [Files]
+      summary: Check whether a file or folder exists and is accessible
+      parameters:
+        - {$ref: '#/components/parameters/filesId'}
+      responses:
+        '200':
+          description: True when the item is accessible, otherwise false
+          content:
+            application/json:
+              schema: {type: boolean}
+  /files/setup:
+    get:
+      tags: [Files Administration]
+      summary: Get files-module setup
+      responses:
+        '200': {description: Files setup object}
+    patch:
+      tags: [Files Administration]
+      summary: Update files-module setup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Boolean success result}
+  /files/setup/users:
+    get:
+      tags: [Files Administration]
+      summary: List active users with storage quota and usage
+      responses:
+        '200':
+          description: User quota and usage summaries
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/UserQuota'}}
+  /files/setup/role/{id}:
+    patch:
+      tags: [Files Administration]
+      summary: Set a role's file quota
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}, description: Role identifier}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quota]
+              properties:
+                quota: {type: number, nullable: true, description: Quota value; null removes the configured quota}
+      responses:
+        '200': {description: Boolean success result}
+components:
+  parameters:
+    filesId: {in: path, name: id, required: true, schema: {type: string}}
+  schemas:
+    Success:
+      type: object
+      properties:
+        success: {type: boolean, example: true}
+    UploadResult:
+      type: object
+      properties:
+        id: {type: string}
+        hash: {type: string}
+        name: {type: string}
+    DropUploadResult:
+      allOf:
+        - {$ref: '#/components/schemas/UploadResult'}
+        - type: object
+          properties:
+            dropLink: {type: string, format: uri}
+    DropItem:
+      allOf:
+        - {$ref: '#/components/schemas/FileOrFolder'}
+        - type: object
+          properties:
+            dropLink: {type: string, format: uri}
+    FileOrFolder:
+      type: object
+      description: Dynamic model serialization; exact fields depend on item type and caller access.
+      additionalProperties: true
+    UserQuota:
+      type: object
+      properties:
+        quotaMB: {type: number}
+        usageMB: {type: number}
+      additionalProperties: true
