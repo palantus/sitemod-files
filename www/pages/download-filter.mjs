@@ -16,12 +16,11 @@ template.innerHTML = `
     }
     .hidden{display: none;}
     #subtitle{color: gray; margin-left: 10px;}
-    #maintitle {margin-bottom: 0px;}
+
     #subtitle-size, #subtitle-owner, #subtitle-modified{color: var(--accent-color-light);}
   </style>
 
   <div id="container">
-    <h2 id="maintitle"><span id="title"></span></h2>
     <div id="subtitle">
       (<span id="subtitle-count"></span> files <span id="subtitle-size-container"> of size <span id="subtitle-size"></span></span>)
     </div>
@@ -50,7 +49,7 @@ class Element extends HTMLElement {
 
     // Reset view
     setPageTitle("");
-    this.shadowRoot.getElementById('title').innerText = ''
+
     this.shadowRoot.getElementById('subtitle-count').innerText = '';
     this.shadowRoot.getElementById('subtitle-size').innerText = ''
 
@@ -74,7 +73,7 @@ class Element extends HTMLElement {
 
     let sizeName = sizeToName(files.reduce((sum, cur) => sum+cur.size, 0))
 
-    this.shadowRoot.getElementById('title').innerText = this.filename
+
     this.shadowRoot.getElementById('subtitle-count').innerText = files.length;
     this.shadowRoot.getElementById('subtitle-size').innerText = sizeName
   }

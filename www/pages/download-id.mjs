@@ -16,12 +16,11 @@ template.innerHTML = `
     }
     .hidden{display: none;}
     #subtitle{color: gray; margin-left: 10px;}
-    #maintitle {margin-bottom: 0px;}
+
     #subtitle-size, #subtitle-owner, #subtitle-modified{color: var(--accent-color-light);}
   </style>
 
   <div id="container">
-    <h2 id="maintitle"><span id="title"></span></h2>
     <div id="subtitle">
       (<span id="subtitle-type"></span> owned by <span id="subtitle-owner"></span><span id="subtitle-size-container"> of size <span id="subtitle-size"></span></span>, last edited <span id="subtitle-modified"></span>)
     </div>
@@ -75,7 +74,7 @@ class Element extends HTMLElement {
     this.shadowRoot.getElementById('subtitle-modified').innerText = (file.modified||file.created||"").replace("T", " ").substring(0, 19)
     this.shadowRoot.getElementById('subtitle-size-container').classList.toggle("hidden", file.type != "file")
     
-    this.shadowRoot.getElementById('title').innerText = file.name
+
 
     this.shadowRoot.getElementById('download-btn').classList.toggle("hidden", file.type != "file")
 

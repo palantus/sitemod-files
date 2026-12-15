@@ -5,7 +5,7 @@ import "../../components/field-edit.mjs"
 import "../../components/field-list.mjs"
 import {on, off} from "../../system/events.mjs"
 import { sizeToNameMB } from "../file.mjs"
-import { stylesheets } from "../system/core.mjs"
+import { stylesheets, setPageTitle } from "../system/core.mjs"
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -28,8 +28,6 @@ template.innerHTML = `
 
   <div id="container">
 
-    <h1>User files</h1>
-
     <table>
       <thead>
         <tr>
@@ -48,6 +46,7 @@ class Element extends HTMLElement {
   constructor() {
     super();
 
+    setPageTitle("User files")
     this.attachShadow({ mode: 'open' })
         .adoptedStyleSheets = [stylesheets.global, stylesheets.searchresults];
     this.shadowRoot.appendChild(template.content.cloneNode(true));

@@ -39,9 +39,6 @@ template.innerHTML = `
     table tbody td{padding-top: 2px; padding-bottom: 1px;}
     table tbody tr{height: 28px;}
 
-    table th:nth-child(2), table td:nth-child(2){padding-left: 0px;}
-    h1{margin-top: 3px; margin-left: 5px; margin-bottom: 3px;}
-
     #files td.date{
       color: gray;
       width: 150px;
@@ -86,8 +83,6 @@ template.innerHTML = `
   </action-bar>
 
   <div id="container">   
-    <h1 id="folder-name"></h1>
-
     <table>
         <tbody id="files">
         </tbody>
@@ -189,11 +184,11 @@ class Element extends HTMLElement {
         }
       }`)).folder
     if (!this.folder) return this.shadowRoot.querySelector('table tbody').innerHTML = ''
-    this.shadowRoot.getElementById("folder-name").innerText = this.folder.parentPath == "/" && this.folder.name == "shared" ? "Shared files"
+    let folderTitle = this.folder.parentPath == "/" && this.folder.name == "shared" ? "Shared files"
       : this.folder.parentPath == "/home" ? "My files"
         : !this.folder.parentPath && !this.folder.name ? "Root"
           : this.folder.name
-    setPageTitle(!this.folder.parentPath ? "Files" : this.folder.name)
+    setPageTitle(folderTitle)
     this.shadowRoot.getElementById("order-by").value = this.folder.options.orderBy
     this.shadowRoot.getElementById("order-direction").value = this.folder.options.orderDirection
     this.shadowRoot.querySelector('table tbody').innerHTML = this.folder.content.sort((a, b) => {

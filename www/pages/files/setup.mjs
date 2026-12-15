@@ -5,7 +5,7 @@ import "../../components/field-edit.mjs"
 import "../../components/field-list.mjs"
 import "../../components/collapsible-card.mjs"
 import {on, off} from "../../system/events.mjs"
-import {goto, stylesheets} from "../../system/core.mjs"
+import {goto, stylesheets, setPageTitle} from "../../system/core.mjs"
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -28,7 +28,6 @@ template.innerHTML = `
 
   <div id="container">
 
-    <h1>Files setup</h1>
 
     <collapsible-card open>
       <span slot="title">Common</span>
@@ -64,6 +63,7 @@ class Element extends HTMLElement {
   constructor() {
     super();
 
+    setPageTitle("Files setup")
     this.attachShadow({ mode: 'open' })
         .adoptedStyleSheets = [stylesheets.global, stylesheets.searchresults];
     this.shadowRoot.appendChild(template.content.cloneNode(true));
