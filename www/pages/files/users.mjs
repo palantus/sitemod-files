@@ -5,7 +5,8 @@ import "../../components/field-edit.mjs"
 import "../../components/field-list.mjs"
 import {on, off} from "../../system/events.mjs"
 import { sizeToNameMB } from "../file.mjs"
-import { stylesheets, setPageTitle } from "../system/core.mjs"
+import { stylesheets, setPageTitle } from "../../system/core.mjs"
+import "../../components/data-table.mjs"
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -28,7 +29,7 @@ template.innerHTML = `
 
   <div id="container">
 
-    <table>
+    <data-table><table>
       <thead>
         <tr>
           <th>User</th>
@@ -38,7 +39,7 @@ template.innerHTML = `
       </thead>
       <tbody id="usage">
       </tbody>
-    </table>
+    </table></data-table>
   </div>
 `;
 

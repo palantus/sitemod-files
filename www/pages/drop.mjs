@@ -9,6 +9,7 @@ import "../components/action-bar.mjs"
 import "../components/action-bar-item.mjs"
 import "../components/acl.mjs"
 import "../components/progress.mjs"
+import "../components/data-table.mjs"
 import { confirmDialog } from "../components/dialog.mjs"
 
 const template = document.createElement('template');
@@ -49,11 +50,12 @@ template.innerHTML = `
     #filestable th:nth-child(3){min-width: 100px;}
     #filestable th:nth-child(4){min-width: 276px;}
     
-    #filestable td, #filestable th{
+    #filestable td{
       border-bottom: 1px solid;
       padding: 5px;
       text-align: left;
     }
+    #filestable th{text-align: left; padding: 9px 12px 9px 5px;}
     
     #filestable td a{
       padding-right: 5px;
@@ -89,7 +91,7 @@ template.innerHTML = `
       </table>
     </form>
 
-    <table id="filestable" cellspacing="0">
+    <data-table><table id="filestable" cellspacing="0">
       <thead>
         <tr>
           <th>Filename</th>
@@ -99,7 +101,7 @@ template.innerHTML = `
       </thead>
       <tbody id="uploadedfiles">
       </tbody>
-    </table>
+    </table></data-table>
   </div>
 `;
 

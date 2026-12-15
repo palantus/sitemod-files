@@ -11,6 +11,7 @@ import {on, off, fire} from "../system/events.mjs"
 import {state, pushStateQuery, apiURL, stylesheets} from "../system/core.mjs"
 import { confirmDialog } from "../components/dialog.mjs"
 import "../components/data/searchhelp.mjs"
+import "../components/data-table.mjs"
 import {sizeToName} from "./file.mjs"
 
 const template = document.createElement('template');
@@ -23,9 +24,7 @@ template.innerHTML = `
     table{
       width: 100%;
     }
-    table thead tr{
-      border-bottom: 1px solid gray;
-    }
+
     img.iconbtn{width: 15px; cursor: pointer; margin-right: 2px; vertical-align: middle; filter: invert(1);}
 
     table thead th:nth-child(1){width: 25px}
@@ -46,7 +45,7 @@ template.innerHTML = `
     <input id="search" type="text" placeholder="Enter query" value=""></input>
     <searchhelp-component path="file/searchhelp"></searchhelp-component>
     
-    <table>
+    <data-table><table>
         <thead>
             <tr>
               <th></th>
@@ -59,7 +58,7 @@ template.innerHTML = `
         </thead>
         <tbody>
         </tbody>
-    </table>
+    </table></data-table>
   </div>
 `;
 
